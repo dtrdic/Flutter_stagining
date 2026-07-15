@@ -1,0 +1,35 @@
+workflows:
+
+    ios-workflow:
+      name: iOS Workflow
+      max_build_duration: 120
+      instance_type: mac_mini_m4
+
+      scripts:
+        - name: Get Flutter packages
+          script: |
+            flutter packages pub get
+        - name: Install pods
+          script: |
+            find . -name "Podfile" -execdir pod install \;
+        - name: flutter build ios --simulator --no-codesign
+          script: |
+            flutter build ios --simulator --no-codesign
+
+      artifacts:
+        - $CM_BUILD_DIR/full_build.log
+        - build/ios/iphonesimulator/Runner.app
+        - /tmp/xcodebuild_logs/*.log
+        - /tmp/xcodebuild_logs/iosApp.log
+        - $HOME/Library/Developer/Xcode/DerivedData/**/Build/**/*.app
+        - /Users/builder/clone/build/ios/ipa/*.ipa
+        - flutter_drive.log
+     
+      
+      name: IP config
+      max_build_duration: 120
+      instance_type: mac_mini_m2   
+      pre_clone_scripts:    
+        - name: Show IP      
+          script: |           
+            curl ifconfig.co
